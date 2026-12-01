@@ -35,8 +35,8 @@ audit() {
 
 # This function will be called if the script status is on enabled mode
 apply() {
-    echo "Reporting only here, upgrade your debian version to a supported version if you're on debian"
-    echo "If you use another distribution, consider applying rules corresponding with your distribution available at https://www.cisecurity.org/"
+    info "Reporting only here, upgrade your debian version to a supported version if you're on debian"
+    info "If you use another distribution, consider applying rules corresponding with your distribution available at https://www.cisecurity.org/"
 }
 
 # This function will check config parameters required

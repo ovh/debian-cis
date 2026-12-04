@@ -22,8 +22,7 @@ DESCRIPTION="Disable USB storage."
 KERNEL_OPTION="CONFIG_USB_STORAGE"
 # name as used for "modprobe"
 MODULE_NAME="usb-storage"
-# name as returned by "modinfo -F name <module_file.ko>"
-LOADED_MODULE_NAME="usb_storage"
+LOADED_MODULE_NAME=$(modinfo -F name $MODULE_NAME)
 
 # This function will be called if the script status is on enabled / audit mode
 audit() {
@@ -73,7 +72,7 @@ apply() {
         if [ "$IS_MONOLITHIC_KERNEL" -eq 1 ]; then
             is_kernel_module_disabled "$CHECKED_MODULE"
             if [ "$FNRET" -eq 1 ]; then
-                echo "install $MODULE_NAME /bin/true" >>/etc/modprobe.d/"$MODULE_NAME".conf
+                echo "install $CHECKED_MODULE /bin/true" >>/etc/modprobe.d/"$MODULE_NAME".conf
                 info "$MODULE_NAME has been disabled in the modprobe configuration"
             fi
         fi

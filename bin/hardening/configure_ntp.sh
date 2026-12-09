@@ -20,6 +20,8 @@ DESCRIPTION="Configure Network Time Protocol (ntp). Check restrict parameters an
 HARDENING_EXCEPTION=ntp
 
 PACKAGE='ntp'
+# Global state set by audit(): 1 = not installed (not applicable), 0 = installed
+NTP_PKG_INSTALLED=1
 NTP_CONF_DEFAULT_PATTERN='^restrict -4 default (kod nomodify notrap nopeer noquery|kod notrap nomodify nopeer noquery|ignore)'
 NTP_CONF_FILE='/etc/ntp.conf'
 NTP_INIT_PATTERN='RUNASUSER=ntp'
@@ -27,6 +29,13 @@ NTP_INIT_FILE='/etc/init.d/ntp'
 
 # This function will be called if the script status is on enabled / audit mode
 audit() {
+    is_pkg_installed "$PACKAGE"
+    if [ "$FNRET" = 0 ]; then
+        NTP_PKG_INSTALLED=0
+    else
+        ok "$PACKAGE is not installed - not applicable"
+        return
+    fi
     does_pattern_exist_in_file "$NTP_CONF_FILE" "$NTP_CONF_DEFAULT_PATTERN"
     if [ "$FNRET" != 0 ]; then
         crit "$NTP_CONF_DEFAULT_PATTERN not found in $NTP_CONF_FILE"
@@ -43,6 +52,10 @@ audit() {
 
 # This function will be called if the script status is on enabled mode
 apply() {
+    if [ "$NTP_PKG_INSTALLED" -ne 0 ]; then
+        ok "$PACKAGE is not installed - not applicable"
+        return
+    fi
     is_pkg_installed "$PACKAGE"
     if [ "$FNRET" = 0 ]; then
         ok "$PACKAGE is installed"
@@ -71,11 +84,7 @@ apply() {
 
 # This function will check config parameters required
 check_config() {
-    is_pkg_installed "$PACKAGE"
-    if [ "$FNRET" != 0 ]; then
-        warn "$PACKAGE is not installed, not handling configuration"
-        exit 2
-    fi
+    :
 }
 
 # Source Root Dir Parameter

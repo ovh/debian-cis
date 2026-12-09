@@ -24,12 +24,12 @@ PERMISSIONS='640'
 audit() {
     ERRORS=0
     for FILE in $($SUDO_CMD find $DIR -type f); do
-        has_file_correct_permissions "$FILE" "$PERMISSIONS"
+        has_file_restrictive_permissions "$FILE" "$PERMISSIONS"
         if [ "$FNRET" = 0 ]; then
-            ok "$FILE permissions were set to $PERMISSIONS"
+            ok "$FILE permissions are not more permissive than $PERMISSIONS"
         else
             ERRORS=$((ERRORS + 1))
-            crit "$FILE permissions were not set to $PERMISSIONS"
+            crit "$FILE permissions are more permissive than $PERMISSIONS"
         fi
     done
 
@@ -42,12 +42,15 @@ audit() {
 apply() {
     ERRORS=0
     for FILE in $($SUDO_CMD find $DIR -type f); do
-        has_file_correct_permissions "$FILE" "$PERMISSIONS"
+        has_file_restrictive_permissions "$FILE" "$PERMISSIONS"
         if [ "$FNRET" = 0 ]; then
-            ok "$FILE permissions were set to $PERMISSIONS"
+            ok "$FILE permissions are not more permissive than $PERMISSIONS"
         else
-            warn "fixing $DIR logs ownership to $PERMISSIONS"
-            chmod 0"$PERMISSIONS" "$FILE"
+            warn "removing permission bits above $PERMISSIONS on $FILE"
+            # Only clear bits that are not in PERMISSIONS, never add any
+            local LOG_MODE
+            LOG_MODE=$($SUDO_CMD stat -L -c "%a" "$FILE")
+            chmod "0$(printf '%o' $((8#$LOG_MODE & 8#$PERMISSIONS)))" "$FILE"
         fi
     done
 

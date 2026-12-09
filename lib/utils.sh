@@ -172,6 +172,23 @@ has_file_correct_permissions() {
     fi
 }
 
+# Succeeds (FNRET=0) when the file grants no permission bit absent from
+# PERMISSIONS: e.g. 0400, 0440 and 0600 pass for PERMISSIONS=0640,
+# while 0644, 0660 and 0664 fail.
+has_file_restrictive_permissions() {
+    local FILE=$1
+    local PERMISSIONS=$2
+    local MODE
+    MODE=$($SUDO_CMD stat -L -c "%a" "$FILE")
+
+    # Compare as octal values: any bit set in MODE but not in PERMISSIONS is a failure
+    if [ -n "$MODE" ] && (((8#$MODE & ~(8#$PERMISSIONS)) == 0)); then
+        FNRET=0
+    else
+        FNRET=1
+    fi
+}
+
 has_file_one_of_permissions() {
     local FILE=$1
     local PERMISSIONS=$2
